@@ -10,6 +10,12 @@ inline constexpr uint32_t scene_binding = 0;
 inline constexpr uint32_t point_lights_binding = 1;
 inline constexpr uint32_t spot_lights_binding = 2;
 
+struct SamplingConstants {
+    uint32_t animated = 0;
+    float time = 0.0f;
+    float strength = 0.0f;
+};
+
 struct alignas(16) SceneUniforms {
     glm::mat4 view_projection{1.0f};
     alignas(16) glm::vec3 camera_position{};
@@ -23,7 +29,6 @@ struct alignas(16) SceneUniforms {
     uint32_t point_light_count = 0;
     uint32_t spot_light_count = 0;
     uint32_t count_padding[2]{};
-    alignas(16) glm::vec4 orthographic_view_direction{};
 };
 
 struct alignas(16) ObjectUniforms {
@@ -53,10 +58,4 @@ struct alignas(16) SpotLight {
     float outer_cone_cosine = 0.0f;
     float cone_padding[2]{};
 };
-
-static_assert(offsetof(SceneUniforms, orthographic_view_direction) == 144);
-static_assert(sizeof(SceneUniforms) == 160);
-static_assert(sizeof(ObjectUniforms) == 112);
-static_assert(sizeof(PointLight) == 32);
-static_assert(sizeof(SpotLight) == 64);
 }

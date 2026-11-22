@@ -4,13 +4,15 @@ include(FetchContent)
 project(vulkan-starter-app LANGUAGES C CXX)
 
 add_executable(${PROJECT_NAME}
-	source/main.cpp
-	source/graphics_internal.cpp
-	source/application.cpp
-	source/camera.cpp
-	source/geometry.cpp
-	source/graphics.cpp
-	source/graphics_pipeline.cpp
+    source/main.cpp
+    source/graphics_internal.cpp
+    source/application.cpp
+    source/camera.cpp
+    source/scene.cpp
+    source/geometry.cpp
+    source/graphics_resources.cpp
+    source/graphics.cpp
+    source/graphics_pipeline.cpp
 )
 
 if(LINUX)
@@ -86,6 +88,7 @@ target_link_libraries(${PROJECT_NAME} PRIVATE
 )
 
 target_compile_definitions(${PROJECT_NAME} PRIVATE GLM_FORCE_DEPTH_ZERO_TO_ONE)
+target_include_directories(${PROJECT_NAME} SYSTEM PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/third_party/stb)
 
 target_include_directories(${PROJECT_NAME} PRIVATE ${imgui_SOURCE_DIR} ${imgui_SOURCE_DIR}/backends)
 target_sources(${PROJECT_NAME} PRIVATE
@@ -98,11 +101,11 @@ target_sources(${PROJECT_NAME} PRIVATE
 	${imgui_SOURCE_DIR}/imgui_demo.cpp
 )
 
-# Compile shaders
 set(GLSLC_EXECUTABLE "${Vulkan_GLSLC_EXECUTABLE}")
 if(NOT GLSLC_EXECUTABLE)
 	find_program(GLSLC_EXECUTABLE NAMES glslc)
 endif()
+
 if(GLSLC_EXECUTABLE)
 	set(_SHADER_BINARIES)
 
@@ -113,19 +116,15 @@ if(GLSLC_EXECUTABLE)
 
 		add_custom_command(
 			OUTPUT ${SHADER_BINARY_PATH}
-			COMMAND "${GLSLC_EXECUTABLE}" "${SHADER_SOURCE}" -o "${SHADER_BINARY_PATH}"
-			DEPENDS "${SHADER_SOURCE}"
-				"${CMAKE_CURRENT_SOURCE_DIR}/shaders/uniforms.glsl"
-				"${CMAKE_CURRENT_SOURCE_DIR}/shaders/lights.glsl"
+			COMMAND "${GLSLC_EXECUTABLE}" ${SHADER_SOURCE} -o ${SHADER_BINARY_PATH}
+			DEPENDS ${SHADER_SOURCE}
+				${CMAKE_SOURCE_DIR}/shaders/uniforms.glsl
+				${CMAKE_SOURCE_DIR}/shaders/lights.glsl
 			COMMENT "Compiling ${SHADER_FILE} shader"
-			VERBATIM
 		)
 
 		list(APPEND _SHADER_BINARIES ${SHADER_BINARY_PATH})
 	endmacro()
-
-	# To compile shader file, use compile_shader function with a file name
-	# of a shader inside shaders directory. See example below:
 
 	compile_shader(lit.vert)
 	compile_shader(lit.frag)
@@ -135,5 +134,17 @@ if(GLSLC_EXECUTABLE)
 	add_custom_target(shaders DEPENDS ${_SHADER_BINARIES})
 	add_dependencies(${PROJECT_NAME} shaders)
 else()
-	message(FATAL_ERROR "glslc is required to compile the laboratory shaders. Install Vulkan SDK.")
+	message(FATAL_ERROR "glslc is required. Install Vulkan SDK to compile the shaders.")
 endif()
+
+# Keep runtime assets beside the executable, including after texture-only edits.
+add_custom_target(runtime_assets ALL
+	COMMAND ${CMAKE_COMMAND} -E copy_directory
+		"${CMAKE_CURRENT_SOURCE_DIR}/textures" "$<TARGET_FILE_DIR:${PROJECT_NAME}>/textures"
+	COMMAND ${CMAKE_COMMAND} -E copy_directory
+		"${CMAKE_CURRENT_SOURCE_DIR}/shaders" "$<TARGET_FILE_DIR:${PROJECT_NAME}>/shaders"
+	COMMENT "Copying textures and shaders beside the executable"
+	VERBATIM
+)
+add_dependencies(runtime_assets shaders)
+add_dependencies(${PROJECT_NAME} runtime_assets)

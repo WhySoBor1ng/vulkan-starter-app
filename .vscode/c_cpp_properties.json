@@ -1,0 +1,12 @@
+{
+    "configurations": [
+        {
+            "name": "MinGW Release",
+            "compilerPath": "C:/msys64/ucrt64/bin/g++.exe",
+            "compileCommands": "${workspaceFolder}/build-release/compile_commands.json",
+            "intelliSenseMode": "windows-gcc-x64",
+            "cppStandard": "c++20"
+        }
+    ],
+    "version": 4
+}

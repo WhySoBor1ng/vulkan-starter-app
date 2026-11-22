@@ -1,4 +1,11 @@
 build-*/
 shaders/*.spv
 imgui.ini
-.vscode
+.idea
+*.pdf
+*.pptx
+*.jpeg
+*.png
+
+# Runtime textures must travel with the source code.
+!/textures/*.png

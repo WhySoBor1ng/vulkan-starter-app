@@ -54,10 +54,20 @@ cmake --build build-release --parallel # for release
 For `msvc-{debug|release}` builds output subdirectory is set to `Debug` or `Release` respectively.
 For other configurations output subdirectory is set to `vulkan-starter-app`.
 
-**Make sure your working directory is set to the project root!**
-Project root is where this README file resides. Otherwise, the
-code responsible for loading shaders or other resources from files will fail,
-because relative paths are used.
+Run from the project root or from the executable's directory. The build copies
+the textures and shaders beside the executable, so both locations contain the
+resources used by the application's relative paths.
+
+### Demo textures
+
+The `textures/` directory contains a checkerboard, tiles, waves, and matching
+specular/emissive maps. These files are included in Git. To regenerate them,
+run `python tools/generate_demo_textures.py` (Python standard library only).
+
+PNG and JPEG decoding uses the vendored `third_party/stb/stb_image.h`
+([stb source](https://github.com/nothings/stb/blob/f0569113c93ad095470c54bf34a17b36646bbbb5/stb_image.h),
+MIT/public domain license included in the header). No separate libjpeg or libpng
+installation is needed. No image download or generation is performed during a build.
 
 ### Compiling shaders
 
